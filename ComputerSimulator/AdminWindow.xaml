@@ -1,0 +1,787 @@
+﻿<Window x:Class="ComputerSimulator.AdminWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ComputerSimulator"
+        xmlns:models="clr-namespace:ComputerSimulator_Library.Models;assembly=ComputerSimulator_Library"
+        mc:Ignorable="d"
+        Title="Симулятор комп'ютерів" Height="750" Width="1000">
+    <Window.Resources>
+        <SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#2D2D30"/>
+        <SolidColorBrush x:Key="PrimaryTextColor" Color="#DCDCDC"/>
+        <SolidColorBrush x:Key="AccentColor" Color="#007ACC"/>
+        <SolidColorBrush x:Key="AccentColorHover" Color="#005BA6"/>
+        <SolidColorBrush x:Key="HeaderColor" Color="#61AFEF"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#3F3F46"/>
+        <SolidColorBrush x:Key="InputBackgroundColor" Color="#333333"/>
+        <SolidColorBrush x:Key="InputBorderColor" Color="#555555"/>
+        <SolidColorBrush x:Key="TabHeaderColor" Color="#9CDCFE"/>
+        <SolidColorBrush x:Key="TabSelectedColor" Color="#007ACC"/>
+        <SolidColorBrush x:Key="TabHoverColor" Color="#3E3E42"/>
+        <Style TargetType="TextBox">
+            <Setter Property="Margin" Value="5"/>
+            <Setter Property="Width" Value="250"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Background" Value="{StaticResource InputBackgroundColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextColor}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource InputBorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="3"/>
+        </Style>
+        <Style TargetType="Label">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextColor}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+        <Style TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextColor}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="5"/>
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="Width" Value="120"/>
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="Margin" Value="10,5,0,5"/>
+            <Setter Property="Background" Value="{StaticResource AccentColor}"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderBrush" Value="{StaticResource AccentColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="3">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource AccentColorHover}"/>
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentColorHover}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="DataGrid">
+            <Setter Property="Background" Value="{StaticResource PrimaryBackgroundColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextColor}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="HeadersVisibility" Value="Column"/>
+            <Setter Property="GridLinesVisibility" Value="All"/>
+            <Setter Property="HorizontalGridLinesBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="VerticalGridLinesBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="AlternatingRowBackground" Value="#252526"/>
+            <Setter Property="RowBackground" Value="{StaticResource PrimaryBackgroundColor}"/>
+            <Setter Property="SelectionUnit" Value="FullRow"/>
+        </Style>
+        <Style TargetType="DataGridColumnHeader">
+            <Setter Property="Background" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource TabHeaderColor}"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Padding" Value="5"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="0,0,1,1"/>
+        </Style>
+        <Style TargetType="TabControl">
+            <Setter Property="Background" Value="{StaticResource PrimaryBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+        </Style>
+        <Style TargetType="TabItem">
+            <Setter Property="Background" Value="#252526"/>
+            <Setter Property="Foreground" Value="{StaticResource PrimaryTextColor}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="HeaderTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" Foreground="{StaticResource TabHeaderColor}" FontWeight="Bold"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource AccentColor}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{StaticResource TabHoverColor}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid Background="{StaticResource PrimaryBackgroundColor}">
+        <TabControl Margin="10,10,10,60">
+            <TabItem Header="Процесори (CPU)">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Назва CPU:"/>
+                        <TextBox x:Name="CpuNameTextBox" Grid.Row="0" Grid.Column="1"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Виробник CPU:"/>
+                        <TextBox x:Name="CpuManufacturerTextBox" Grid.Row="1" Grid.Column="1"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Модель CPU:"/>
+                        <TextBox x:Name="CpuModelTextBox" Grid.Row="2" Grid.Column="1"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Ціна CPU:"/>
+                        <TextBox x:Name="CpuPriceTextBox" Grid.Row="3" Grid.Column="1"/>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="Ядра CPU:"/>
+                        <TextBox x:Name="CpuCoresTextBox" Grid.Row="4" Grid.Column="1"/>
+
+                        <Label Grid.Row="5" Grid.Column="0" Content="Потоки CPU:"/>
+                        <TextBox x:Name="CpuThreadsTextBox" Grid.Row="5" Grid.Column="1"/>
+
+                        <Label Grid.Row="6" Grid.Column="0" Content="Тактова частота (МГц):"/>
+                        <TextBox x:Name="CpuClockSpeedTextBox" Grid.Row="6" Grid.Column="1"/>
+
+                        <Label Grid.Row="7" Grid.Column="0" Content="Сокет:"/>
+                        <TextBox x:Name="CpuSocketTextBox" Grid.Row="7" Grid.Column="1"/>
+
+                        <Label Grid.Row="8" Grid.Column="0" Content="Споживання енергії (Вт):"/>
+                        <TextBox x:Name="CpuPowerConsumptionWattTextBox" Grid.Row="8" Grid.Column="1"/>
+
+                        <Label Grid.Row="9" Grid.Column="0" Content="Опис CPU:"/>
+                        <TextBox x:Name="CpuDescriptionTextBox" Grid.Row="9" Grid.Column="1" MinLines="3" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                        <StackPanel Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+                            <Button x:Name="SaveCpuButton" Content="Додати CPU" Click="SaveCpuButton_Click"/>
+                            <Button Content="Видалити CPU" Click="DeleteCpuButton_Click"/>
+                        </StackPanel>
+
+                        <Label Grid.Row="11" Grid.Column="0" Content="Наявні CPU:" VerticalAlignment="Top" Margin="5"/>
+                        <DataGrid x:Name="CpusDataGrid" Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="2" Margin="5"
+                            AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                            SelectionChanged="CpusDataGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Виробник" Binding="{Binding Manufacturer}" Width="*"/>
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="*"/>
+                                <DataGridTextColumn Header="Ціна" Binding="{Binding Price}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Ядра" Binding="{Binding CPUcores}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Потоки" Binding="{Binding CPUthreads}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Частота" Binding="{Binding ClockSpeed}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Сокет" Binding="{Binding Socket}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="1.5*"/>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Visibility="Collapsed"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Відеокарти (GPU)">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Назва GPU:"/>
+                        <TextBox x:Name="GpuNameTextBox" Grid.Row="0" Grid.Column="1"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Виробник:"/>
+                        <TextBox x:Name="GpuManufacturerTextBox" Grid.Row="1" Grid.Column="1"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Модель:"/>
+                        <TextBox x:Name="GpuModelTextBox" Grid.Row="2" Grid.Column="1"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Ціна:"/>
+                        <TextBox x:Name="GpuPriceTextBox" Grid.Row="3" Grid.Column="1"/>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="VRAM (ГБ):"/>
+                        <TextBox x:Name="GpuVRAM_GBTextBox" Grid.Row="4" Grid.Column="1"/>
+
+                        <Label Grid.Row="5" Grid.Column="0" Content="Тип пам'яті:"/>
+                        <TextBox x:Name="GpuMemoryTypeTextBox" Grid.Row="5" Grid.Column="1"/>
+
+                        <Label Grid.Row="6" Grid.Column="0" Content="Частота ядра (МГц):"/>
+                        <TextBox x:Name="GpuCoreClockMHzTextBox" Grid.Row="6" Grid.Column="1"/>
+
+                        <Label Grid.Row="7" Grid.Column="0" Content="Шина пам'яті (біт):"/>
+                        <TextBox x:Name="GpuMemoryBusBitsTextBox" Grid.Row="7" Grid.Column="1"/>
+
+                        <Label Grid.Row="8" Grid.Column="0" Content="Довжина (мм):"/>
+                        <TextBox x:Name="GpuLengthMMTextBox" Grid.Row="8" Grid.Column="1"/>
+
+                        <Label Grid.Row="9" Grid.Column="0" Content="Споживання енергії (Вт):"/>
+                        <TextBox x:Name="GpuPowerConsumptionWattTextBox" Grid.Row="9" Grid.Column="1"/>
+
+                        <Label Grid.Row="10" Grid.Column="0" Content="Опис GPU:"/>
+                        <TextBox x:Name="GpuDescriptionTextBox" Grid.Row="10" Grid.Column="1" MinLines="3" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                        <StackPanel Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+                            <Button x:Name="SaveGpuButton" Content="Додати GPU" Click="SaveGpuButton_Click"/>
+                            <Button Content="Видалити GPU" Click="DeleteGpuButton_Click"/>
+                        </StackPanel>
+
+                        <Label Grid.Row="12" Grid.Column="0" Content="Наявні GPU:" VerticalAlignment="Top" Margin="5"/>
+                        <DataGrid x:Name="GpusDataGrid" Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="2" Margin="5"
+                            AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                            SelectionChanged="GpusDataGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Виробник" Binding="{Binding Manufacturer}" Width="*"/>
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="*"/>
+                                <DataGridTextColumn Header="Ціна" Binding="{Binding Price}" Width="0.5*"/>
+                                <DataGridTextColumn Header="VRAM (ГБ)" Binding="{Binding VRAM_GB}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Тип пам'яті" Binding="{Binding MemoryType}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Частота ядра" Binding="{Binding CoreClockMHz}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Шина пам'яті" Binding="{Binding MemoryBusBits}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Довжина (мм)" Binding="{Binding LengthMM}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="1.5*"/>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Visibility="Collapsed"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Материнські плати (Motherboard)">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Назва MB:"/>
+                        <TextBox x:Name="MotherboardNameTextBox" Grid.Row="0" Grid.Column="1"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Виробник:"/>
+                        <TextBox x:Name="MotherboardManufacturerTextBox" Grid.Row="1" Grid.Column="1"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Модель:"/>
+                        <TextBox x:Name="MotherboardModelTextBox" Grid.Row="2" Grid.Column="1"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Ціна:"/>
+                        <TextBox x:Name="MotherboardPriceTextBox" Grid.Row="3" Grid.Column="1"/>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="Сокет:"/>
+                        <TextBox x:Name="MotherboardSocketTextBox" Grid.Row="4" Grid.Column="1"/>
+
+                        <Label Grid.Row="5" Grid.Column="0" Content="Слоти RAM:"/>
+                        <TextBox x:Name="MotherboardRamSlotsTextBox" Grid.Row="5" Grid.Column="1"/>
+
+                        <Label Grid.Row="6" Grid.Column="0" Content="Підтримуваний тип RAM:"/>
+                        <TextBox x:Name="MotherboardSupportedRamTypeTextBox" Grid.Row="6" Grid.Column="1"/>
+
+                        <Label Grid.Row="7" Grid.Column="0" Content="Форм-фактор:"/>
+                        <TextBox x:Name="MotherboardFormFactorTextBox" Grid.Row="7" Grid.Column="1"/>
+
+                        <Label Grid.Row="8" Grid.Column="0" Content="Чіпсет:"/>
+                        <TextBox x:Name="MotherboardChipsetTextBox" Grid.Row="8" Grid.Column="1"/>
+
+                        <Label Grid.Row="9" Grid.Column="0" Content="Слоти PCIe:"/>
+                        <TextBox x:Name="MotherboardPcieSlotsTextBox" Grid.Row="9" Grid.Column="1"/>
+
+                        <Label Grid.Row="10" Grid.Column="0" Content="Споживання енергії (Вт):"/>
+                        <TextBox x:Name="MotherboardPowerConsumptionWattTextBox" Grid.Row="10" Grid.Column="1"/>
+
+                        <Label Grid.Row="11" Grid.Column="0" Content="Опис MB:"/>
+                        <TextBox x:Name="MotherboardDescriptionTextBox" Grid.Row="11" Grid.Column="1" MinLines="3" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                        <StackPanel Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+                            <Button x:Name="SaveMotherboardButton" Content="Додати Motherboard" Click="SaveMotherboardButton_Click"/>
+                            <Button Content="Видалити Motherboard" Click="DeleteMotherboardButton_Click"/>
+                        </StackPanel>
+
+                        <Label Grid.Row="13" Grid.Column="0" Content="Наявні материнські плати:" VerticalAlignment="Top" Margin="5"/>
+                        <DataGrid x:Name="MotherboardsDataGrid" Grid.Row="13" Grid.Column="0" Grid.ColumnSpan="2" Margin="5"
+                            AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                            SelectionChanged="MotherboardsDataGrid_SelectionChanged">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Виробник" Binding="{Binding Manufacturer}" Width="*"/>
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="*"/>
+                                <DataGridTextColumn Header="Ціна" Binding="{Binding Price}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Сокет" Binding="{Binding Socket}" Width="0.5*"/>
+                                <DataGridTextColumn Header="RAM Слоти" Binding="{Binding RamSlots}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Тип RAM" Binding="{Binding SupportedRamType}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Форм-фактор" Binding="{Binding FormFactor}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Чіпсет" Binding="{Binding Chipset}" Width="0.7*"/>
+                                <DataGridTextColumn Header="PCIe Слоти" Binding="{Binding PcieSlots}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="1.5*"/>
+                                <DataGridTextColumn Header="ID" Binding="{Binding Id}" Visibility="Collapsed"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+
+            <TabItem Header="Оперативна пам'ять (RAM)">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Назва RAM:"/>
+                        <TextBox x:Name="RamNameTextBox" Grid.Row="0" Grid.Column="1"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Виробник RAM:"/>
+                        <TextBox x:Name="RamManufacturerTextBox" Grid.Row="1" Grid.Column="1"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Модель RAM:"/>
+                        <TextBox x:Name="RamModelTextBox" Grid.Row="2" Grid.Column="1"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Ціна RAM:"/>
+                        <TextBox x:Name="RamPriceTextBox" Grid.Row="3" Grid.Column="1"/>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="Об'єм RAM (ГБ):"/>
+                        <TextBox x:Name="RamCapacityGBTextBox" Grid.Row="4" Grid.Column="1"/>
+
+                        <Label Grid.Row="5" Grid.Column="0" Content="Тип RAM:"/>
+                        <TextBox x:Name="RamTypeTextBox" Grid.Row="5" Grid.Column="1"/>
+
+                        <Label Grid.Row="6" Grid.Column="0" Content="Частота RAM (МГц):"/>
+                        <TextBox x:Name="RamFrequencyMhzTextBox" Grid.Row="6" Grid.Column="1"/>
+
+                        <Label Grid.Row="7" Grid.Column="0" Content="Таймінги (CL):"/>
+                        <TextBox x:Name="RamLatencyClTextBox" Grid.Row="7" Grid.Column="1"/>
+
+                        <Label Grid.Row="8" Grid.Column="0" Content="Споживання енергії (Вт):"/>
+                        <TextBox x:Name="RamPowerConsumptionWattTextBox" Grid.Row="8" Grid.Column="1"/>
+
+                        <Label Grid.Row="9" Grid.Column="0" Content="Опис RAM:"/>
+                        <TextBox x:Name="RamDescriptionTextBox" Grid.Row="9" Grid.Column="1" MinLines="3" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                        <StackPanel Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+                           
+                            <Button x:Name="SaveRamButton" Content="Зберегти RAM" Click="SaveRamButton_Click"/>
+                            <Button Content="Видалити RAM" Click="DeleteRamButton_Click"/>
+                        </StackPanel>
+
+                        <Label Grid.Row="11" Grid.Column="0" Content="Наявні RAM:" VerticalAlignment="Top" Margin="5"/>
+                        <DataGrid x:Name="RamsDataGrid" Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="2" Margin="5"
+                                  AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                                  SelectionChanged="RamsDataGrid_SelectionChanged" ItemsSource="{Binding Rams}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Виробник" Binding="{Binding Manufacturer}" Width="*"/>
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="*"/>
+                                <DataGridTextColumn Header="Ціна" Binding="{Binding Price}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Об'єм (ГБ)" Binding="{Binding CapacityGB}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Тип" Binding="{Binding Type}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Частота (МГц)" Binding="{Binding FrequencyMhz}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Таймінги (CL)" Binding="{Binding LatencyCl}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="1.5*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Накопичувачі (Storage)">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Назва Storage:"/>
+                        <TextBox x:Name="StorageNameTextBox" Grid.Row="0" Grid.Column="1"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Виробник Storage:"/>
+                        <TextBox x:Name="StorageManufacturerTextBox" Grid.Row="1" Grid.Column="1"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Модель Storage:"/>
+                        <TextBox x:Name="StorageModelTextBox" Grid.Row="2" Grid.Column="1"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Ціна Storage:"/>
+                        <TextBox x:Name="StoragePriceTextBox" Grid.Row="3" Grid.Column="1"/>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="Тип (SSD/HDD):"/>
+                        <TextBox x:Name="StorageTypeTextBox" Grid.Row="4" Grid.Column="1"/>
+
+                        <Label Grid.Row="5" Grid.Column="0" Content="Інтерфейс (SATA/NVMe/PCIe):"/>
+                        <TextBox x:Name="StorageInterfaceTextBox" Grid.Row="5" Grid.Column="1"/>
+
+                        <Label Grid.Row="6" Grid.Column="0" Content="Форм-фактор (2.5&quot;/M.2/3.5&quot;):"/>
+                        <TextBox x:Name="StorageFormFactorTextBox" Grid.Row="6" Grid.Column="1"/>
+
+                        <Label Grid.Row="7" Grid.Column="0" Content="Об'єм (ГБ):"/>
+                        <TextBox x:Name="StorageCapacityGBTextBox" Grid.Row="7" Grid.Column="1"/>
+
+                        <Label Grid.Row="8" Grid.Column="0" Content="Швидкість читання (МБ/с):"/>
+                        <TextBox x:Name="StorageReadSpeedMBsTextBox" Grid.Row="8" Grid.Column="1"/>
+
+                        <Label Grid.Row="9" Grid.Column="0" Content="Швидкість запису (МБ/с):"/>
+                        <TextBox x:Name="StorageWriteSpeedMBsTextBox" Grid.Row="9" Grid.Column="1"/>
+
+                        <Label Grid.Row="10" Grid.Column="0" Content="Споживання енергії (Вт):"/>
+                        <TextBox x:Name="StoragePowerConsumptionWattTextBox" Grid.Row="10" Grid.Column="1"/>
+
+                        <Label Grid.Row="11" Grid.Column="0" Content="Опис Storage:"/>
+                        <TextBox x:Name="StorageDescriptionTextBox" Grid.Row="11" Grid.Column="1" MinLines="3" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                        <StackPanel Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+                            <Button x:Name="SaveStorageButton" Content="Зберегти Storage" Click="SaveStorageButton_Click"/>
+                            <Button Content="Видалити Storage" Click="DeleteStorageButton_Click"/>
+                        </StackPanel>
+
+                        <Label Grid.Row="13" Grid.Column="0" Content="Наявні Storage:" VerticalAlignment="Top" Margin="5"/>
+                        <DataGrid x:Name="StoragesDataGrid" Grid.Row="13" Grid.Column="0" Grid.ColumnSpan="2" Margin="5"
+                                  AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                                  SelectionChanged="StoragesDataGrid_SelectionChanged" ItemsSource="{Binding Storages}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Виробник" Binding="{Binding Manufacturer}" Width="*"/>
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="*"/>
+                                <DataGridTextColumn Header="Ціна" Binding="{Binding Price}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Тип" Binding="{Binding Type}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Інтерфейс" Binding="{Binding Interface}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Форм-фактор" Binding="{Binding FormFactor}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Об'єм (ГБ)" Binding="{Binding CapacityGB}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Читання (МБ/с)" Binding="{Binding ReadSpeedMBs}" Width="0.8*"/>
+                                <DataGridTextColumn Header="Запис (МБ/с)" Binding="{Binding WriteSpeedMBs}" Width="0.8*"/>
+                                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="1.5*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Блоки живлення (PSU)">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Назва PSU:"/>
+                        <TextBox x:Name="PsuNameTextBox" Grid.Row="0" Grid.Column="1"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Виробник PSU:"/>
+                        <TextBox x:Name="PsuManufacturerTextBox" Grid.Row="1" Grid.Column="1"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Модель PSU:"/>
+                        <TextBox x:Name="PsuModelTextBox" Grid.Row="2" Grid.Column="1"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Ціна PSU:"/>
+                        <TextBox x:Name="PsuPriceTextBox" Grid.Row="3" Grid.Column="1"/>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="Потужність (Ватт):"/>
+                        <TextBox x:Name="PsuPowerOutputWattTextBox" Grid.Row="4" Grid.Column="1"/>
+
+                        <Label Grid.Row="5" Grid.Column="0" Content="Ефективність (80 Plus):"/>
+                        <TextBox x:Name="PsuEfficiencyRatingTextBox" Grid.Row="5" Grid.Column="1"/>
+
+                        <Label Grid.Row="6" Grid.Column="0" Content="Форм-фактор:"/>
+                        <TextBox x:Name="PsuFormFactorTextBox" Grid.Row="6" Grid.Column="1"/>
+
+                        <Label Grid.Row="7" Grid.Column="0" Content="Модульний:"/>
+                        <CheckBox x:Name="PsuIsModularCheckBox" Grid.Row="7" Grid.Column="1" VerticalAlignment="Center"/>
+
+                        <Label Grid.Row="8" Grid.Column="0" Content="Опис PSU:"/>
+                        <TextBox x:Name="PsuDescriptionTextBox" Grid.Row="8" Grid.Column="1" MinLines="3" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                        <StackPanel Grid.Row="9" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+                            <Button x:Name="AddPsuButton" Content="Додати PSU" Click="SavePsuButton_Click"/>
+                            <Button Content="Видалити PSU" Click="DeletePsuButton_Click"/>
+                        </StackPanel>
+
+                        <Label Grid.Row="10" Grid.Column="0" Content="Наявні PSU:" VerticalAlignment="Top" Margin="5"/>
+                        <DataGrid x:Name="PsusDataGrid" Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2" Margin="5"
+                      AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                      SelectionChanged="PsusDataGrid_SelectionChanged" ItemsSource="{Binding Psus}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Виробник" Binding="{Binding Manufacturer}" Width="*"/>
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="*"/>
+                                <DataGridTextColumn Header="Ціна" Binding="{Binding Price}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Потужність" Binding="{Binding PowerOutputWatt}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Ефективність" Binding="{Binding EfficiencyRating}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Форм-фактор" Binding="{Binding FormFactor}" Width="0.7*"/>
+                                <DataGridCheckBoxColumn Header="Модульний" Binding="{Binding IsModular}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="1.5*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            <TabItem Header="Корпуси (Case)">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Назва Case:"/>
+                        <TextBox x:Name="CaseNameTextBox" Grid.Row="0" Grid.Column="1"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Виробник Case:"/>
+                        <TextBox x:Name="CaseManufacturerTextBox" Grid.Row="1" Grid.Column="1"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Модель Case:"/>
+                        <TextBox x:Name="CaseModelTextBox" Grid.Row="2" Grid.Column="1"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Ціна Case:"/>
+                        <TextBox x:Name="CasePriceTextBox" Grid.Row="3" Grid.Column="1"/>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="Тип корпусу:"/>
+                        <TextBox x:Name="CaseCaseTypeTextBox" Grid.Row="4" Grid.Column="1"/>
+
+                        <Label Grid.Row="5" Grid.Column="0" Content="Підтримувані форм-фактори MB:"/>
+                        <TextBox x:Name="CaseSupportedMotherboardFormFactorsTextBox" Grid.Row="5" Grid.Column="1"/>
+
+                        <Label Grid.Row="6" Grid.Column="0" Content="Макс. довжина GPU (мм):"/>
+                        <TextBox x:Name="CaseMaxGpuLengthMMTextBox" Grid.Row="6" Grid.Column="1"/>
+
+                        <Label Grid.Row="7" Grid.Column="0" Content="Макс. висота кулера CPU (мм):"/>
+                        <TextBox x:Name="CaseMaxCpuCoolerHeightMMTextBox" Grid.Row="7" Grid.Column="1"/>
+
+                        <Label Grid.Row="8" Grid.Column="0" Content="Відсіки 2.5 дюйма:"/>
+                        <TextBox x:Name="CaseDriveBays2_5TextBox" Grid.Row="8" Grid.Column="1"/>
+
+                        <Label Grid.Row="9" Grid.Column="0" Content="Відсіки 3.5 дюйма:"/>
+                        <TextBox x:Name="CaseDriveBays3_5TextBox" Grid.Row="9" Grid.Column="1"/>
+
+                        <Label Grid.Row="10" Grid.Column="0" Content="Споживання енергії (Вт):"/>
+                        <TextBox x:Name="CasePowerConsumptionWattTextBox" Grid.Row="10" Grid.Column="1"/>
+
+                        <Label Grid.Row="11" Grid.Column="0" Content="Опис Case:"/>
+                        <TextBox x:Name="CaseDescriptionTextBox" Grid.Row="11" Grid.Column="1" MinLines="3" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                        <StackPanel Grid.Row="12" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+                            <Button x:Name="AddCaseButton" Content="Додати Case" Click="SaveCaseButton_Click"/>
+                            <Button Content="Видалити Case" Click="DeleteCaseButton_Click"/>
+                           
+                        </StackPanel>
+
+                        <Label Grid.Row="13" Grid.Column="0" Content="Наявні Case:" VerticalAlignment="Top" Margin="5"/>
+                        <DataGrid x:Name="CasesDataGrid" Grid.Row="13" Grid.Column="0" Grid.ColumnSpan="2" Margin="5"
+                                  AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                                  SelectionChanged="CasesDataGrid_SelectionChanged" ItemsSource="{Binding Cases}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Виробник" Binding="{Binding Manufacturer}" Width="*"/>
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="*"/>
+                                <DataGridTextColumn Header="Ціна" Binding="{Binding Price}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Тип корпусу" Binding="{Binding CaseType}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Підтримка MB" Binding="{Binding SupportedMotherboardFormFactors}" Width="*"/>
+                                <DataGridTextColumn Header="Макс. довжина GPU" Binding="{Binding MaxGpuLengthMM}" Width="0.8*"/>
+                                <DataGridTextColumn Header="Макс. висота кулера CPU" Binding="{Binding MaxCpuCoolerHeightMM}" Width="0.9*"/>
+                                <DataGridTextColumn Header="Відсіки 2.5" Binding="{Binding DriveBays2_5}" Width="0.6*"/>
+                                <DataGridTextColumn Header="Відсіки 3.5" Binding="{Binding DriveBays3_5}" Width="0.6*"/>
+                                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="1.5*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+
+            <TabItem Header="Кулери (Cooler)">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <Grid Margin="10">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Label Grid.Row="0" Grid.Column="0" Content="Назва Кулера:"/>
+                        <TextBox x:Name="CoolerNameTextBox" Grid.Row="0" Grid.Column="1"/>
+
+                        <Label Grid.Row="1" Grid.Column="0" Content="Виробник Кулера:"/>
+                        <TextBox x:Name="CoolerManufacturerTextBox" Grid.Row="1" Grid.Column="1"/>
+
+                        <Label Grid.Row="2" Grid.Column="0" Content="Модель Кулера:"/>
+                        <TextBox x:Name="CoolerModelTextBox" Grid.Row="2" Grid.Column="1"/>
+
+                        <Label Grid.Row="3" Grid.Column="0" Content="Ціна Кулера:"/>
+                        <TextBox x:Name="CoolerPriceTextBox" Grid.Row="3" Grid.Column="1"/>
+
+                        <Label Grid.Row="4" Grid.Column="0" Content="Тип охолодження:"/>
+                        <TextBox x:Name="CoolerCoolingTypeTextBox" Grid.Row="4" Grid.Column="1"/>
+                        <Label Grid.Row="5" Grid.Column="0" Content="Сумісність сокетів:"/>
+                        <TextBox x:Name="CoolerSocketCompatibilityTextBox" Grid.Row="5" Grid.Column="1"/>
+
+                        <Label Grid.Row="6" Grid.Column="0" Content="Розмір вентилятора (мм):"/>
+                        <TextBox x:Name="CoolerFanSizeTextBox" Grid.Row="6" Grid.Column="1"/>
+
+                        <Label Grid.Row="7" Grid.Column="0" Content="Висота кулера (мм):"/>
+                        <TextBox x:Name="CoolerHeightMMTextBox" Grid.Row="7" Grid.Column="1"/>
+                        <Label Grid.Row="8" Grid.Column="0" Content="Споживання енергії (Вт):"/>
+                        <TextBox x:Name="CoolerPowerConsumptionWattTextBox" Grid.Row="8" Grid.Column="1"/>
+
+                        <Label Grid.Row="9" Grid.Column="0" Content="Опис Кулера:"/>
+                        <TextBox x:Name="CoolerDescriptionTextBox" Grid.Row="9" Grid.Column="1" MinLines="3" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
+
+                        <StackPanel Grid.Row="10" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="5">
+                            <Button x:Name="AddCoolerButton" Content="Додати Кулер" Click="SaveCoolerButton_Click"/>
+                            <Button Content="Видалити Кулер" Click="DeleteCoolerButton_Click"/>
+                          
+                        </StackPanel>
+
+                        <Label Grid.Row="11" Grid.Column="0" Content="Наявні Кулери:" VerticalAlignment="Top" Margin="5"/>
+                        <DataGrid x:Name="CoolersDataGrid" Grid.Row="11" Grid.Column="0" Grid.ColumnSpan="2" Margin="5"
+                      AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single"
+                      SelectionChanged="CoolersDataGrid_SelectionChanged" ItemsSource="{Binding Coolers}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="Назва" Binding="{Binding Name}" Width="*"/>
+                                <DataGridTextColumn Header="Виробник" Binding="{Binding Manufacturer}" Width="*"/>
+                                <DataGridTextColumn Header="Модель" Binding="{Binding Model}" Width="*"/>
+                                <DataGridTextColumn Header="Ціна" Binding="{Binding Price}" Width="0.5*"/>
+                                <DataGridTextColumn Header="Тип охолодження" Binding="{Binding CoolingType}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Сумісність сокетів" Binding="{Binding SocketCompatibility}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Розмір вентилятора (мм)" Binding="{Binding FanSizeMM}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Висота (мм)" Binding="{Binding HeightMM}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Споживання (Вт)" Binding="{Binding PowerConsumptionWatt}" Width="0.7*"/>
+                                <DataGridTextColumn Header="Опис" Binding="{Binding Description}" Width="1.5*"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </ScrollViewer>
+            </TabItem>
+            </TabControl>
+                <Button Grid.Row="1" Content="Перейти до збірки комп'ютера" Click="OpenBuildComputerWindow_Click"
+                Width="250" Height="40" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10"/>
+    </Grid>
+</Window>

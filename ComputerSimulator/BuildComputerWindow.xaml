@@ -1,0 +1,586 @@
+﻿<Window x:Class="ComputerSimulator.BuildComputerWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:ComputerSimulator"
+        mc:Ignorable="d"
+        Title="Збірка комп'ютера" Height="800" Width="1000"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PrimaryBackgroundColor}">
+    <Window.Resources>
+        <SolidColorBrush x:Key="PrimaryBackgroundColor" Color="#2b2b2b"/>
+        <SolidColorBrush x:Key="SecondaryBackgroundColor" Color="#3c3c3c"/>
+        <SolidColorBrush x:Key="AccentColor" Color="#007bff"/>
+        <SolidColorBrush x:Key="TextColor" Color="#ffffff"/>
+        <SolidColorBrush x:Key="BorderColor" Color="#555555"/>
+        <SolidColorBrush x:Key="ButtonHoverColor" Color="#0056b3"/>
+        <SolidColorBrush x:Key="ButtonActiveColor" Color="#003d7a"/>
+        <SolidColorBrush x:Key="HeaderTextColor" Color="#FFFFFF"/>
+        <SolidColorBrush x:Key="SuccessColor" Color="#4CAF50"/>
+        <SolidColorBrush x:Key="ErrorColor" Color="#DC3545"/>
+        <SolidColorBrush x:Key="TotalPriceColor" Color="Green"/>
+
+        <Style TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+        </Style>
+
+        <Style TargetType="ComboBoxItem">
+            <Setter Property="Background" Value="{StaticResource SecondaryBackgroundColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="Padding" Value="8,5"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBoxItem">
+                        <Border x:Name="Border"
+                                Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="true"
+                                Background="{TemplateBinding Background}">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="true">
+                                <Setter TargetName="Border" Property="Background" Value="{StaticResource AccentColor}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="false">
+                                <Setter Property="Foreground" Value="{StaticResource BorderColor}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ComponentComboBoxStyle" TargetType="ComboBox">
+            <Setter Property="Height" Value="35"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,5"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Padding" Value="8,0,0,0"/>
+
+            <Setter Property="Background" Value="{StaticResource SecondaryBackgroundColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton x:Name="ToggleButton"
+                                          ClickMode="Press" Focusable="False"
+                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                          Background="{TemplateBinding Background}"  BorderBrush="{TemplateBinding BorderBrush}"  BorderThickness="{TemplateBinding BorderThickness}" Foreground="{TemplateBinding Foreground}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border Background="{TemplateBinding Background}"
+                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                CornerRadius="3">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition/>
+                                                    <ColumnDefinition Width="25"/>
+                                                </Grid.ColumnDefinitions>
+                                                <ContentPresenter HorizontalAlignment="Left"
+                                                                  VerticalAlignment="Center"
+                                                                  Margin="{TemplateBinding Padding}"
+                                                                  Grid.Column="0"
+                                                                  SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"/>
+                                                <Path Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                      Data="M0,0 L4,4 L8,0 Z" Fill="{TemplateBinding Foreground}"/>
+                                            </Grid>
+                                        </Border>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                            </ToggleButton>
+                            <ContentPresenter x:Name="ContentSite" Content="{TemplateBinding SelectionBoxItem}"
+                                              ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
+                                              ContentTemplateSelector="{TemplateBinding ItemTemplateSelector}"
+                                              ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
+                                              IsHitTestVisible="False"
+                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                              SnapsToDevicePixels="{TemplateBinding SnapsToDevicePixels}"
+                                              Margin="{TemplateBinding Padding}"/>
+                            <TextBox x:Name="PART_EditableTextBox"
+                                     Style="{x:Null}"
+                                     HorizontalAlignment="Left"
+                                     VerticalAlignment="Center"
+                                     Margin="{TemplateBinding Padding}"
+                                     Focusable="True"
+                                     Background="Transparent"
+                                     Visibility="Hidden"
+                                     IsReadOnly="{TemplateBinding IsReadOnly}"
+                                     Foreground="{TemplateBinding Foreground}"/>
+                            <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom"
+                                   IsOpen="{TemplateBinding IsDropDownOpen}"
+                                   StaysOpen="False" Focusable="False">
+                                <Border x:Name="DropDownBorder"
+                                        BorderBrush="{StaticResource BorderColor}"
+                                        BorderThickness="1"
+                                        Background="{StaticResource SecondaryBackgroundColor}">
+                                    <ScrollViewer x:Name="DropDownScrollViewer" Margin="0" SnapsToDevicePixels="True">
+                                        <StackPanel IsItemsHost="True" KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentColor}"/>
+                </Trigger>
+                <Trigger Property="IsFocused" Value="True">
+                    <Setter Property="BorderBrush" Value="{StaticResource AccentColor}"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="ComponentLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+        </Style>
+
+        <Style x:Key="ComponentBorderStyle" TargetType="Border">
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="5"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Background" Value="{StaticResource SecondaryBackgroundColor}"/>
+            <Setter Property="Margin" Value="0,5"/>
+        </Style>
+
+        <Style x:Key="DetailValueStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="ExtraBold"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="5,0,0,0"/>
+            <Setter Property="HorizontalAlignment" Value="Left"/>
+        </Style>
+
+        <Style x:Key="TotalPriceTextStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="22"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{StaticResource TotalPriceColor}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,10,0,0"/>
+        </Style>
+
+        <Style x:Key="ModernButton" TargetType="Button">
+            <Setter Property="Background" Value="{StaticResource AccentColor}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="Padding" Value="10,5"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource ButtonHoverColor}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="{StaticResource ButtonActiveColor}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryButtonStyle" TargetType="Button" BasedOn="{StaticResource ModernButton}">
+            <Setter Property="Background" Value="{StaticResource SecondaryBackgroundColor}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderColor}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{StaticResource TextColor}"/>
+            <Setter Property="Margin" Value="10,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="5">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{StaticResource BorderColor}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="{StaticResource AccentColor}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+    </Window.Resources>
+
+    <Grid Background="{StaticResource PrimaryBackgroundColor}" Margin="0,0,0,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <Grid Grid.Row="0" Margin="15">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock Text="        Зберіть свій комп'ютер"
+                       FontSize="24" FontWeight="Bold" HorizontalAlignment="Center"
+                       Foreground="{StaticResource AccentColor}" Grid.Column="0"/>
+
+            <Border Grid.Column="1" Background="{StaticResource SecondaryBackgroundColor}"
+                    BorderBrush="{StaticResource BorderColor}" BorderThickness="1"
+                    CornerRadius="5" Padding="10" VerticalAlignment="Top" HorizontalAlignment="Right">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="Користувач: " FontWeight="SemiBold" VerticalAlignment="Center"/>
+                    <TextBlock x:Name="CurrentUserTextBlock" Text="Адмін" FontWeight="Bold" VerticalAlignment="Center"
+                               Foreground="{StaticResource AccentColor}"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="15,0,15,0">
+            <StackPanel>
+                <Border Style="{StaticResource ComponentBorderStyle}" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="Прогрес збірки:" FontSize="16" FontWeight="SemiBold" Margin="0,0,0,5" HorizontalAlignment="Center"/>
+                        <ProgressBar x:Name="AssemblyProgressBar" Height="20"
+                                     Foreground="{StaticResource SuccessColor}" Background="{StaticResource BorderColor}"
+                                     BorderBrush="{StaticResource AccentColor}" BorderThickness="1"
+                                     Maximum="8" Value="0"/>
+                        <TextBlock x:Name="ProgressTextBlock" Text="0/8 компонентів вибрано" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="3*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <Border Grid.Row="0" Grid.ColumnSpan="3" Style="{StaticResource ComponentBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Процесор (CPU):" Style="{StaticResource ComponentLabelStyle}"/>
+                            <ComboBox x:Name="CpuSelectionComboBox" Grid.Column="1" Style="{StaticResource ComponentComboBoxStyle}"
+                                      DisplayMemberPath="Model" SelectedValuePath="Id"
+                                      SelectionChanged="AssemblyComboBox_SelectionChanged" Grid.ColumnSpan="2" Margin="0,10,451,11"/>
+                            <Grid Grid.Column="2" Margin="40,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Виробник: " Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedCpuManufacturer" Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ядер: " Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedCpuCores" Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ціна: " Grid.Row="2" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedCpuPrice" Grid.Row="2" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Потоки: " Grid.Row="0" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedCpuThreads" Grid.Row="0" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Частота (МГц): " Grid.Row="1" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedCpuClockSpeed" Grid.Row="1" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource ComponentBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Материнська плата (MB):" Style="{StaticResource ComponentLabelStyle}"/>
+                            <ComboBox x:Name="MbSelectionComboBox" Grid.Column="1" Style="{StaticResource ComponentComboBoxStyle}"
+                                      DisplayMemberPath="Model" SelectedValuePath="Id"
+                                      SelectionChanged="AssemblyComboBox_SelectionChanged" Margin="0,5,10,5"/>
+                            <Grid Grid.Column="2" Margin="10,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Виробник: " Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedMbManufacturer" Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Сокет: " Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedMbSocket" Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Тип RAM: " Grid.Row="0" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedMbRamType" Grid.Row="0" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ціна: " Grid.Row="1" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedMbPrice" Grid.Row="1" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource ComponentBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Оперативна пам'ять (RAM):" Style="{StaticResource ComponentLabelStyle}"/>
+                            <ComboBox x:Name="RamSelectionComboBox" Style="{StaticResource ComponentComboBoxStyle}"
+                                      DisplayMemberPath="Model" SelectedValuePath="Id"
+                                      SelectionChanged="AssemblyComboBox_SelectionChanged" Grid.ColumnSpan="2" Margin="217,5,20,5"/>
+                            <Grid Grid.Column="2" Margin="5,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Виробник: " Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedRamManufacturer" Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Об'єм: " Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedRamCapacity" Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Тип: " Grid.Row="0" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedRamType" Grid.Row="0" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ціна: " Grid.Row="1" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedRamPrice" Grid.Row="1" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="3" Grid.ColumnSpan="3" Style="{StaticResource ComponentBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Відеокарта (GPU):" Style="{StaticResource ComponentLabelStyle}"/>
+                            <ComboBox x:Name="GpuSelectionComboBox" Style="{StaticResource ComponentComboBoxStyle}"
+                                      DisplayMemberPath="Model" SelectedValuePath="Id"
+                                      SelectionChanged="AssemblyComboBox_SelectionChanged" Grid.ColumnSpan="3" Margin="143,5,448,5"/>
+                            <Grid Grid.Column="2" Margin="60,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Виробник: " Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedGpuManufacturer" Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="VRAM: " Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedGpuVRAM" Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ціна: " Grid.Row="0" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedGpuPrice" Grid.Row="0" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="4" Grid.ColumnSpan="3" Style="{StaticResource ComponentBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Накопичувач (Storage):" Style="{StaticResource ComponentLabelStyle}"/>
+                            <ComboBox x:Name="StorageSelectionComboBox" Style="{StaticResource ComponentComboBoxStyle}"
+                                      DisplayMemberPath="Model" SelectedValuePath="Id"
+                                      SelectionChanged="AssemblyComboBox_SelectionChanged" Grid.ColumnSpan="3" Margin="185,5,447,5"/>
+                            <Grid Grid.Column="2" Margin="40,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Виробник: " Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedStorageManufacturer" Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Тип: " Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedStorageType" Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Об'єм: " Grid.Row="0" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedStorageCapacity" Grid.Row="0" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ціна: " Grid.Row="1" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedStoragePrice" Grid.Row="1" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="5" Grid.ColumnSpan="3" Style="{StaticResource ComponentBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Блок живлення (PSU):" Style="{StaticResource ComponentLabelStyle}"/>
+                            <ComboBox x:Name="PsuSelectionComboBox" Style="{StaticResource ComponentComboBoxStyle}"
+                                      DisplayMemberPath="Model" SelectedValuePath="Id"
+                                      SelectionChanged="AssemblyComboBox_SelectionChanged" Grid.ColumnSpan="2" HorizontalAlignment="Left" Margin="10,0,0,10" Width="293" Grid.Column="1"/>
+                            <Grid Grid.Column="2" Margin="30,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Виробник: " Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedPsuManufacturer" Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Потужність (Вт): " Grid.Row="1" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedPsuPowerOutput" Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ефективність: " Grid.Row="0" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedPsuEfficiencyRating" Grid.Row="0" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ціна: " Grid.Row="1" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedPsuPrice" Grid.Row="1" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="6" Grid.ColumnSpan="3" Style="{StaticResource ComponentBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Кулер (Cooler):" Style="{StaticResource ComponentLabelStyle}"/>
+                            <ComboBox x:Name="CoolerSelectionComboBox" Style="{StaticResource ComponentComboBoxStyle}"
+                                      DisplayMemberPath="Model" SelectedValuePath="Id"
+                                      SelectionChanged="AssemblyComboBox_SelectionChanged" Grid.ColumnSpan="3" Margin="120,5,447,5"/>
+                            <Grid Grid.Column="2" Margin="80,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Виробник: " Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedCoolerManufacturer" Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ціна: " Grid.Row="0" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedCoolerPrice" Grid.Row="0" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+
+                    <Border Grid.Row="7" Grid.ColumnSpan="3" Style="{StaticResource ComponentBorderStyle}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="2*"/>
+                                <ColumnDefinition Width="3*"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock Grid.Column="0" Text="Корпус (Case):" Style="{StaticResource ComponentLabelStyle}"/>
+                            <ComboBox x:Name="CaseSelectionComboBox" Style="{StaticResource ComponentComboBoxStyle}"
+                                      DisplayMemberPath="Model" SelectedValuePath="Id"
+                                      SelectionChanged="AssemblyComboBox_SelectionChanged" Grid.ColumnSpan="3" Margin="116,5,448,5"/>
+                            <Grid Grid.Column="2" Margin="80,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBlock Text="Виробник: " Grid.Row="0" Grid.Column="0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedCaseManufacturer" Grid.Row="0" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock x:Name="SelectedCaseType" Grid.Row="1" Grid.Column="1" Style="{StaticResource DetailValueStyle}"/>
+                                <TextBlock Text="Ціна: " Grid.Row="0" Grid.Column="2" Margin="15,0,0,0" HorizontalAlignment="Right"/>
+                                <TextBlock x:Name="SelectedCasePrice" Grid.Row="0" Grid.Column="3" Style="{StaticResource DetailValueStyle}"/>
+                            </Grid>
+                        </Grid>
+                    </Border>
+                </Grid>
+
+                <StackPanel Orientation="Vertical" Margin="0,15,0,5">
+                    <TextBlock Text="Повідомлення про сумісність:" FontSize="16" FontWeight="SemiBold" Margin="0,5,0,0" Foreground="{StaticResource AccentColor}"/>
+                    <Border BorderBrush="{StaticResource BorderColor}" BorderThickness="1" Padding="10" Margin="0,5,0,5" MinHeight="80"
+                            Background="{StaticResource SecondaryBackgroundColor}" CornerRadius="5">
+                        <TextBlock x:Name="CompatibilityMessageTextBlock" TextWrapping="Wrap" VerticalAlignment="Top"
+                                   FontSize="14"/>
+                    </Border>
+                    <TextBlock Text="Загальна вартість збірки:" FontSize="18" FontWeight="SemiBold" Margin="0,15,0,0" HorizontalAlignment="Center" Foreground="{StaticResource AccentColor}"/>
+                    <TextBlock x:Name="TotalPriceTextBlock" Text="0.00 грн" Style="{StaticResource TotalPriceTextStyle}"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,10">
+            <Button Content="Очистити вибір" Click="ClearAssemblySelection_Click"
+                    Style="{StaticResource SecondaryButtonStyle}"/>
+        </StackPanel>
+    </Grid>
+</Window>
